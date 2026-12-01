@@ -77,8 +77,8 @@ public interface IPlugin
     /// 取消时保持停用。
     /// </summary>
     /// <remarks>
-    /// 闸门是在本方法<b>返回之后</b>才开的：这里的 <c>Publish</c> 到不了自己的订阅者，
-    /// 这里排的零延时任务也是和开闸赛跑，不保证跑得到。要稳，等返回之后再发、再排。
+    /// 闸门是在本方法<b>返回之后</b>才开的：这里的 <c>Publish</c> 通常被挡在自己的订阅者之外，
+    /// 硬要发也只是和开闸赛跑，不保证到得了；这里排的零延时任务同样是赛跑。要稳，等返回之后再发、再排。
     /// </remarks>
     /// <param name="cancellationToken">取消启用。</param>
     ValueTask<PluginHookResult> OnEnable(CancellationToken cancellationToken);

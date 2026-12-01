@@ -28,7 +28,7 @@ public interface IPluginContext
     /// <remarks>
     /// 闸门在 <c>OnLoad</c> 期间是关着的（FX-0035），所以这里订阅的东西要等 <c>OnEnable</c>
     /// 成功返回之后才会开始收。在 <c>OnLoad</c> 里 <c>Publish</c> 到不了本插件的订阅者；
-    /// 在 <c>OnEnable</c> 里发也一样，那时闸门还没开。要让自己的 handler 收到，得等钩子
+    /// 在 <c>OnEnable</c> 里发也一样，那时闸门还没开。要让自己的 handler 稳收到，得等钩子
     /// 返回之后。
     /// </remarks>
     IEventBus Events { get; }
