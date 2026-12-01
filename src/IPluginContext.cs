@@ -38,7 +38,8 @@ public interface IPluginContext
     /// </summary>
     /// <remarks>
     /// 与事件同一条闸门（FX-0035）：<c>OnLoad</c> 里排的定时器如果在启用前到期，那一次回调
-    /// 不会补跑。在 <c>OnEnable</c> 里排零延时也同样是和开闸赛跑，不保证。
+    /// 不会补跑。在 <c>OnEnable</c> 里排零延时也同样是和开闸赛跑，不保证；要保证第一次就跑得到，
+    /// 等钩子返回之后再排。
     /// </remarks>
     IScheduler Scheduler { get; }
 
