@@ -1,6 +1,7 @@
 # Hosihikari.Plugin.Models
 
-The plugin manifest model: `PluginManifest` and its dependency types.
+The `hosihikari.json` plugin manifest model: `PluginManifest`, `ManifestDependency`, and the pack and
+carrier setting types.
 
 It lives outside the contract assembly so the plugin manager and the packer can share one model
 without either of them depending on the other (FX-0059). The contract package references it, so a

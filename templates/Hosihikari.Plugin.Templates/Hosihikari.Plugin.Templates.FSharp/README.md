@@ -17,8 +17,8 @@ bash ./pack.sh
 ```
 
 The packer strips the shared layer and writes `dist/Hosihikari.Plugin.Templates.FSharp/` with the
-plugin DLL, its private dependencies, and `manifest.json`. Copy that directory to
-`<server>/plugins/Hosihikari.Plugin.Templates.FSharp/`.
+plugin DLL, its private dependencies, the generated `hosihikari.json`, and the `manifest.json`
+envelope. Copy that directory to `<server>/plugins/Hosihikari.Plugin.Templates.FSharp/`.
 
 ## Naming
 
@@ -35,4 +35,4 @@ and take a `CancellationToken`. An exception from a hook is a fault and the host
 ## Licence
 
 The template scaffolding is MIT-0, see [LICENSE.md](LICENSE.md). The framework contract this
-project references (Abstractions 3.0.0) is MIT.
+project references (`Hosihikari.Plugin.Abstractions` `[2.0.1,3.0.0)`) is MIT.

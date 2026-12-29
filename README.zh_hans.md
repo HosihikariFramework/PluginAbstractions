@@ -9,7 +9,7 @@
 ## 引用
 
 ```xml
-<PackageReference Include="Hosihikari.Plugin.Abstractions" Version="[3.0.0]" ExcludeAssets="runtime" />
+<PackageReference Include="Hosihikari.Plugin.Abstractions" Version="[2.0.1,3.0.0)" ExcludeAssets="runtime" />
 ```
 
 **`ExcludeAssets="runtime"` 不能省。** 契约驻留在**共享层** —— 宿主已经载入过这一份；插件包里若再带一份，就是同一个类型名下的第二个身份，插件转型会在运行期失败（而且报错点离病因很远）。
@@ -20,6 +20,7 @@
 
 ```csharp
 using Hosihikari;
+using Microsoft.Extensions.Logging;
 
 [assembly: EntryPoint<MyPlugin>]
 
@@ -45,24 +46,22 @@ public sealed class MyPlugin : IPlugin
 
 ## 清单
 
-插件包是一个目录，目录名就是插件名，里面必须有 `manifest.json`（格式沿用 LeviLamina 的 mod 清单，框架自己的字段住在 `extraInfo`）。清单模型类型住在 `Hosihikari.Plugin.Models` 包，契约引用它，管理器与打包器共用同一份：
+插件包是一个目录，目录名就是插件名，里面必须有 `hosihikari.json`（扁平 camelCase）。清单模型类型住在 `Hosihikari.Plugin.Models` 包，契约引用它，管理器与打包器共用同一份：
 
 ```json
 {
+  "schemaVersion": 1,
   "name": "My",
   "entry": "My.dll",
-  "type": "hosihikari",
   "version": "1.0.0",
-  "dependencies": [{ "name": "hosihikari" }],
-  "extraInfo": {
-    "api_version": "3",
-    "manifest_version": "1",
-    "loader": "assembly"
-  }
+  "loader": "assembly",
+  "kind": "plugin",
+  "apiVersion": 3,
+  "dependencies": [{ "name": "hosihikari" }]
 }
 ```
 
-`dependencies` 必须包含 `hosihikari`，父级才会先装寄宿垫片。`type` 是父级加载器的路由键，恒为 `hosihikari`；`extraInfo.loader` 决定由哪个加载器处理 —— **怎么从包里找到入口，是那个加载器自己的事**。`api_version` 与 `manifest_version` 必须分别等于 `PluginContractInfo.CurrentApiVersion` 与 `PluginContractInfo.CurrentManifestVersion`；`entry` 必须是包内相对路径。不满足的包在**载入之前**就会被剔除并给出可读报告。
+打包器据此生成给 LeviLamina 的 `manifest.json` 信封（`type` 是父级加载器的路由键，恒为 `hosihikari`）。`dependencies` 必须包含 `hosihikari`，父级才会先装寄宿垫片。`loader` 决定由哪个加载器处理 —— **怎么从包里找到入口，是那个加载器自己的事** —— 缺省为 `assembly`；`kind` 取 `plugin`（缺省）、`loader` 或 `carrier`。`apiVersion` 与 `schemaVersion` 必须分别等于 `PluginContractInfo.CurrentApiVersion` 与 `PluginContractInfo.CurrentManifestVersion`；`entry` 必须是包内相对路径。不满足的包在**载入之前**就会被剔除并给出可读报告。
 
 ## 加载器诊断
 
@@ -94,7 +93,9 @@ public IReadOnlyList<PluginDiagnostic> Validate(PluginManifest manifest, string 
 
 载体包在清单的 `carrier.components` 下声明进程级托管组件。它们实现 `ICarrierComponent`：
 `StartAsync(ICarrierComponentContext, CancellationToken)` 与 `StopAsync(CancellationToken)`，都在服务端线程上调用，
-上下文只给 `Events` 与 `Logger`。组件每进程恰好一份，不随任何插件的停用或卸载变化；事件发布器与服务端线程
+上下文给 `Events`、`Logger` 与 `CarrierServices` —— 后者是载体包通过 `carrier.bootstrap`（一个
+`ICarrierServicesConfigurator`，收到容器、载体包目录与原生宿主句柄）填入的提供者，键类型归载体包所有。
+组件每进程恰好一份，不随任何插件的停用或卸载变化；事件发布器与服务端线程
 `SynchronizationContext` 的安装是它的目标用户。
 
 ## 状态迁移事件
@@ -107,7 +108,7 @@ public IReadOnlyList<PluginDiagnostic> Validate(PluginManifest manifest, string 
 
 - **钩子只承诺顺序与幂等**，不承诺它们落在服务器的哪个阶段 —— `OnEnable` 时世界未必已加载。
 - **钩子是异步的，带 `CancellationToken`**。取消是协作式的：尊重令牌、尽快返回。`OnLoad` 被取消按装载回滚，`OnEnable` 被取消保持停用，`OnDisable` / `OnUnload` 被取消表示框架不再等待并记账。
-- **契约只覆盖通用宿主服务**：日志、配置、数据目录、调度、事件总线、服务解析。世界、实体、命令、游戏事件不在其中。
+- **契约只覆盖通用宿主服务**：日志、配置、数据目录、调度、事件总线、服务解析与服务注册表。世界、实体、命令、游戏事件不在其中。
 - **卸载要真能回收**：不要留长期静态状态，不要裸起线程。事件订阅与定时器由框架在卸载时替你收回，但那只是兜底。
 - **停用会先关回调闸门**：框架在 `OnDisable` 之前停止投递事件与定时器；拒绝停用则恢复。已在执行的回调会跑完，服务与插件自有线程不受管（FX-0035）。
 - **本机库随进程存活**：放在包根或 `runtimes/<当前可移植 RID>/native`（RID 目录优先）。卸载只回收托管 ALC；本机库与它的静态状态跨重载保留，线程与回调要在 `OnUnload` 里自己收尾。

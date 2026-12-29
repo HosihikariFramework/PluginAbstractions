@@ -14,7 +14,7 @@ pwsh ./pack.ps1
 bash ./pack.sh
 ```
 
-打包器会剔除共享层，在项目旁的 `dist/` 里产出插件 DLL、私有依赖与生成的 `manifest.json`。把这个目录复制到 `<服务端>/plugins/Hosihikari.Plugin.Templates/`。
+打包器会剔除共享层，在项目旁的 `dist/Hosihikari.Plugin.Templates/` 里产出插件 DLL、私有依赖、生成的 `hosihikari.json` 与 `manifest.json` 信封。把这个目录复制到 `<服务端>/plugins/Hosihikari.Plugin.Templates/`。
 
 ## 命名
 
@@ -35,4 +35,4 @@ bash ./pack.sh
 
 ## 许可
 
-模板脚手架为 MIT-0，见 [LICENSE.md](LICENSE.md)。本项目引用的框架契约（Abstractions 3.0.0）为 MIT。
+模板脚手架为 MIT-0，见 [LICENSE.md](LICENSE.md)。本项目引用的框架契约（`Hosihikari.Plugin.Abstractions` `[2.0.1,3.0.0)`）为 MIT。

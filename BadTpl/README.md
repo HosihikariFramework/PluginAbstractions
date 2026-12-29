@@ -16,9 +16,9 @@ pwsh ./pack.ps1
 bash ./pack.sh
 ```
 
-The packer strips the shared layer and writes the package next to the project with the plugin DLL,
-its private dependencies, and the generated `manifest.json`. Copy that directory to
-`<server>/plugins/BadTpl/`.
+The packer strips the shared layer and writes `dist/BadTpl/` with the plugin DLL, its private
+dependencies, the generated `hosihikari.json`, and the `manifest.json` envelope. Copy that directory
+to `<server>/plugins/BadTpl/`.
 
 ## Naming
 
@@ -41,4 +41,4 @@ guide covers the lifecycle and packaging.
 ## Licence
 
 The template scaffolding is MIT-0, see [LICENSE.md](LICENSE.md). The framework contract this
-project references (Abstractions 3.0.0) is MIT.
+project references (`Hosihikari.Plugin.Abstractions` `[2.0.1,3.0.0)`) is MIT.

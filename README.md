@@ -11,7 +11,7 @@ The framework itself and the other packages live under
 ## Referencing it
 
 ```xml
-<PackageReference Include="Hosihikari.Plugin.Abstractions" Version="[2.0.0]" ExcludeAssets="runtime" />
+<PackageReference Include="Hosihikari.Plugin.Abstractions" Version="[2.0.1,3.0.0)" ExcludeAssets="runtime" />
 ```
 
 **`ExcludeAssets="runtime"` is not optional.** The contract lives in the **shared layer** — the
@@ -24,6 +24,7 @@ The same applies to any assembly the framework also ships (carrier bindings and 
 
 ```csharp
 using Hosihikari;
+using Microsoft.Extensions.Logging;
 
 [assembly: EntryPoint<MyPlugin>]
 
@@ -52,30 +53,30 @@ parameterless constructor" are enforced by the compiler.
 ## Manifest
 
 A plugin package is a directory; the directory name is the plugin name, and it must contain a
-`manifest.json` (the format is LeviLamina's mod manifest; the framework's own fields live under
-`extraInfo`). The model types live in the `Hosihikari.Plugin.Models` package, which the contract
-references and the manager and packer share:
+`hosihikari.json` (flat camelCase). The model types live in the `Hosihikari.Plugin.Models` package,
+which the contract references and the manager and packer share:
 
 ```json
 {
+  "schemaVersion": 1,
   "name": "My",
   "entry": "My.dll",
-  "type": "hosihikari",
   "version": "1.0.0",
-  "dependencies": [{ "name": "hosihikari" }],
-  "extraInfo": {
-    "api_version": "3",
-    "manifest_version": "1",
-    "loader": "assembly"
-  }
+  "loader": "assembly",
+  "kind": "plugin",
+  "apiVersion": 3,
+  "dependencies": [{ "name": "hosihikari" }]
 }
 ```
 
-`dependencies` must include `hosihikari` so the parent loads the shim first. `type` is the parent loader's routing key and is always `hosihikari`. `extraInfo.loader` picks
-the Loader that handles the package — **how to find the entry point inside the package is that
-Loader's business**. `api_version` and `manifest_version` must equal `PluginContractInfo.CurrentApiVersion` and
-`PluginContractInfo.CurrentManifestVersion`; `entry` must stay inside the package. A violation is rejected
-**before** anything is loaded, with a readable report.
+The packer generates the LeviLamina `manifest.json` envelope (`type` is the parent loader's routing
+key and is always `hosihikari`) from it. `dependencies` must include `hosihikari` so the parent loads
+the shim first. `loader` picks the Loader that handles the package — **how to find the entry point
+inside the package is that Loader's business** — and defaults to `assembly`; `kind` is `plugin` (the
+default), `loader`, or `carrier`. `apiVersion` and `schemaVersion` must equal
+`PluginContractInfo.CurrentApiVersion` and `PluginContractInfo.CurrentManifestVersion`; `entry` must
+stay inside the package. A violation is rejected **before** anything is loaded, with a readable
+report.
 
 ## Loader diagnostics
 
