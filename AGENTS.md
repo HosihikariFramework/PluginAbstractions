@@ -16,7 +16,9 @@ templates.
 ## Build and verify
 
 ```bash
+dotnet build model/Hosihikari.Plugin.Models.csproj -c Release
 dotnet build src/Hosihikari.Plugin.Abstractions.csproj -c Release
+dotnet pack model/Hosihikari.Plugin.Models.csproj -c Release -o out
 dotnet pack src/Hosihikari.Plugin.Abstractions.csproj -c Release -o out
 dotnet pack templates/Hosihikari.Plugin.Templates/Hosihikari.Plugin.Templates.csproj -c Release -o out
 ```

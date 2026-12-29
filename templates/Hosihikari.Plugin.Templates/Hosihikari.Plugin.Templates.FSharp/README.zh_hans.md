@@ -4,7 +4,7 @@
 
 ## 构建与打包
 
-需要 .NET 10 SDK，以及同级的 `PluginManager` 检出（或用 `HOSIHIKARI_PLUGINMANAGER` 指向一个）。
+需要 .NET 10 SDK。打包走 `Hosihikari.Plugin.Build` 包，不需要并列检出框架；清单由项目生成。
 
 ```powershell
 pwsh ./pack.ps1
@@ -14,7 +14,7 @@ pwsh ./pack.ps1
 bash ./pack.sh
 ```
 
-打包器会剔除共享层，并把插件 DLL、私有依赖与 `manifest.json` 写到
+打包器会剔除共享层，并把插件 DLL、私有依赖、生成的 `hosihikari.json` 与 `manifest.json` 信封写到
 `dist/Hosihikari.Plugin.Templates.FSharp/`。把该目录复制到
 `<服务端>/plugins/Hosihikari.Plugin.Templates.FSharp/`。
 
@@ -31,4 +31,4 @@ bash ./pack.sh
 
 ## 许可
 
-模板脚手架为 MIT-0，见 [LICENSE.md](LICENSE.md)。本项目引用的框架契约（Abstractions 3.0.0）为 MIT。
+模板脚手架为 MIT-0，见 [LICENSE.md](LICENSE.md)。本项目引用的框架契约（`Hosihikari.Plugin.Abstractions` `[2.0.1,3.0.0)`）为 MIT。

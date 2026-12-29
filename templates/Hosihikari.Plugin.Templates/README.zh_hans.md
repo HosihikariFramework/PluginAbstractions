@@ -15,7 +15,7 @@
 
 ```bash
 dotnet pack Hosihikari.Plugin.Templates.csproj -c Release -o artifacts
-dotnet new install artifacts/Hosihikari.Plugin.Templates.1.1.0.nupkg
+dotnet new install artifacts/Hosihikari.Plugin.Templates.1.2.0.nupkg
 
 dotnet new hosihikari-plugin -n MyPlugin -o MyPlugin
 dotnet new hosihikari-plugin-fsharp -n MyFSharpPlugin -o MyFSharpPlugin
@@ -45,8 +45,8 @@ F#（`Hosihikari.Plugin.Templates.FSharp/`）：
 - `Hosihikari.Plugin.Templates.FSharp.fsproj` —— net10.0 F# 类库，同样引用契约。
 - `Plugin.fs` —— `IPlugin` 实现与非泛型入口特性。
 
-两个模板都带 `manifest.json`（`loader: assembly`）、`pack.ps1` / `pack.sh`（构建后调用插件管理器打包器的
-`pack-plugin`，按规范剔除共享层）与双语插件 README。F# 模板会把 `FSharp.Core.dll` 一并放进插件包，
+两个模板都带 `pack.ps1` / `pack.sh`（经 `Hosihikari.Plugin.Build` 的 `PackPlugin` 目标构建，生成
+`hosihikari.json` 与 `manifest.json` 信封）与双语插件 README。F# 模板会把 `FSharp.Core.dll` 一并放进插件包，
 因为插件管理器的共享层不含它。
 
 ## 命名约束
@@ -56,5 +56,5 @@ F#（`Hosihikari.Plugin.Templates.FSharp/`）：
 
 ## 许可
 
-MIT-0，见 [LICENSE.md](LICENSE.md)。生成的项目引用的 `Hosihikari.Plugin.Abstractions` 1.0.0 契约为
-MIT；0.7.0 包仍为 LGPL-3.0-or-later。
+MIT-0，见 [LICENSE.md](LICENSE.md)。生成的项目引用的 `Hosihikari.Plugin.Abstractions` 契约
+（`[2.0.1,3.0.0)`）为 MIT；0.7.0 包仍为 LGPL-3.0-or-later。

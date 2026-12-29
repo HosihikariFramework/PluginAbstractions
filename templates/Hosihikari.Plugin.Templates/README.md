@@ -16,7 +16,7 @@ For source-compiled plugins, see
 
 ```bash
 dotnet pack Hosihikari.Plugin.Templates.csproj -c Release -o artifacts
-dotnet new install artifacts/Hosihikari.Plugin.Templates.1.1.0.nupkg
+dotnet new install artifacts/Hosihikari.Plugin.Templates.1.2.0.nupkg
 
 dotnet new hosihikari-plugin -n MyPlugin -o MyPlugin
 dotnet new hosihikari-plugin-fsharp -n MyFSharpPlugin -o MyFSharpPlugin
@@ -48,9 +48,10 @@ F# (`Hosihikari.Plugin.Templates.FSharp/`):
 - `Hosihikari.Plugin.Templates.FSharp.fsproj` — net10.0 F# library with the same contract reference.
 - `Plugin.fs` — `IPlugin` implementation and a non-generic entry attribute.
 
-Both templates also contain `manifest.json` (`loader: assembly`), `pack.ps1` / `pack.sh` (build,
-then call the core packer's `pack-plugin` command), and a bilingual plugin README. The F# template
-copies `FSharp.Core.dll` into the plugin package because the core shared layer does not contain it.
+Both templates also contain `pack.ps1` / `pack.sh` (build through `Hosihikari.Plugin.Build`'s
+`PackPlugin` target, which generates `hosihikari.json` and the `manifest.json` envelope), and a
+bilingual plugin README. The F# template copies `FSharp.Core.dll` into the plugin package because
+the core shared layer does not contain it.
 
 ## Name constraints
 
@@ -60,5 +61,5 @@ package directory name.
 
 ## Licence
 
-MIT-0, see [LICENSE.md](LICENSE.md). The `Hosihikari.Plugin.Abstractions` 1.0.0 contract the generated
-project references is MIT; the 0.7.0 package remains LGPL-3.0-or-later.
+MIT-0, see [LICENSE.md](LICENSE.md). The `Hosihikari.Plugin.Abstractions` contract the generated
+project references (`[2.0.1,3.0.0)`) is MIT; the 0.7.0 package remains LGPL-3.0-or-later.
